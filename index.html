@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Do women earn more? The gender pay gap in Hungary, the EU and the US</title>
+<meta name="description" content="A data-driven look at the gender pay gap in Hungary, the EU and the US: what we measure, the spread between countries, noise and human error in the statistics, and what closing the gap costs a company.">
+<style>:root{color-scheme:light dark;
+--color-bg:#ffffff;--color-fg:#141413;--color-fg-muted:#5e5d59;--color-panel:#faf9f5;--color-border-line:#e3e1d9;
+--cds-text-secondary:#5e5d59;--cds-chart-grid:#ebe9e2;--cds-chart-axis:#c9c6bb;--cds-chart-reference:#8f8d85;--cds-chart-muted:#bdbab0;
+--cds-surface-popover:#ffffff;--cds-border:#dedcd3;--cds-shadow-popover:0 4px 16px rgba(0,0,0,.12);
+--c0:#2a78d6;--c1:#e0622e;--c2:#159a6c;--c3:#8250c4;--c4:#d99a00;--c5:#c0398b;
+--font-anthropic-sans:system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;--font-anthropic-serif:Georgia,'Times New Roman',serif;
+--cds-font-size-caption:12.5px;--cds-font-size-body:15px;--cds-font-size-heading:19px;--cds-font-size-title:32px;--cds-font-weight-medium:600;
+--cds-gap-xs:4px;--cds-gap-sm:8px;--cds-gap-md:12px;--cds-gap-lg:20px;--cds-gap-xl:40px;--cds-pad-sm:6px;--cds-pad-md:10px;--cds-pad-lg:16px;--cds-radius:8px}
+@media (prefers-color-scheme:dark){:root{--color-bg:#1f1e1d;--color-fg:#f2f1ec;--color-fg-muted:#b2afa6;--color-panel:#262624;--color-border-line:#3b3a37;
+--cds-text-secondary:#b2afa6;--cds-chart-grid:#34332f;--cds-chart-axis:#55534e;--cds-chart-reference:#8f8d85;--cds-chart-muted:#6d6b65;
+--cds-surface-popover:#2c2b29;--cds-border:#45433f;--c0:#5a9bf0;--c1:#f2834f;--c2:#3cbf8c;--c3:#a67ce3;--c4:#f0b429;--c5:#e061aa}}
+*{box-sizing:border-box}
+body{margin:0;padding:24px 16px 48px;background:var(--color-bg);color:var(--color-fg);font-family:var(--font-anthropic-sans);font-size:var(--cds-font-size-body)}
+.g-foot{max-width:1080px;margin:40px auto 0;color:var(--color-fg-muted);font-size:var(--cds-font-size-caption);line-height:1.5}</style>
+<script src="vendor/d3.min.js"></script>
+<script>window.DASH_SOURCES = {"eu_gap_2024": "data/eu_gap_2024.json", "eu_trend_all": "data/eu_trend_all.json", "eurostat_trend": "data/eurostat_trend.json", "oecd_trend": "data/oecd_trend.json", "oecd_deciles": "data/oecd_deciles.json", "hu_age_2024": "data/hu_age_2024.json", "hu_sector_2024": "data/hu_sector_2024.json", "context": "data/context.json"};</script>
+<script src="vendor/dash-shim.js"></script>
+</head>
+<body>
+<style>
+.g-page{max-width:1080px;margin:0 auto;font-family:var(--font-anthropic-sans);color:var(--color-fg)}
+.g-title{font-family:var(--font-anthropic-serif);font-weight:400;font-size:clamp(28px,4vw,40px);line-height:1.1;margin:0 0 var(--cds-gap-md)}
+.g-lede{font-size:var(--cds-font-size-heading);line-height:1.5;max-width:70ch;margin:0 0 var(--cds-gap-lg)}
+.g-nav{display:flex;flex-wrap:wrap;gap:var(--cds-gap-xs) var(--cds-gap-md);margin:0 0 var(--cds-gap-lg);font-size:var(--cds-font-size-caption)}
+.g-nav a{color:var(--color-fg-muted)}
+.g-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:var(--cds-gap-md);margin:0 0 var(--cds-gap-xl)}
+.g-card{background:var(--color-panel);border:1px solid var(--color-border-line);border-radius:var(--cds-radius);padding:var(--cds-pad-lg)}
+.g-kpi-label{color:var(--color-fg-muted);font-size:var(--cds-font-size-caption)}
+.g-kpi-num{font-family:var(--font-anthropic-serif);font-weight:400;font-size:var(--cds-font-size-title);line-height:1.15;margin:var(--cds-gap-xs) 0;font-variant-numeric:tabular-nums}
+.g-kpi-note{color:var(--color-fg-muted);font-size:var(--cds-font-size-caption);margin:0}
+.g-part{font-size:var(--cds-font-size-caption);text-transform:none;color:var(--color-fg-muted);margin:var(--cds-gap-xl) 0 var(--cds-gap-xs)}
+.g-sec{margin:0 0 var(--cds-gap-xl)}
+.g-sec h2{font-size:var(--cds-font-size-heading);font-weight:var(--cds-font-weight-medium);margin:0 0 var(--cds-gap-sm)}
+.g-sec h3{font-size:var(--cds-font-size-body);font-weight:var(--cds-font-weight-medium);margin:var(--cds-gap-lg) 0 var(--cds-gap-xs)}
+.g-sec p,.g-sec li{line-height:1.6;max-width:72ch}
+.g-two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:var(--cds-gap-lg)}
+.g-qs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:var(--cds-gap-md);margin:var(--cds-gap-md) 0}
+.g-q h3{margin:0 0 var(--cds-gap-xs);font-size:var(--cds-font-size-body);font-weight:var(--cds-font-weight-medium)}
+.g-q p{margin:0;font-size:var(--cds-font-size-body);line-height:1.5;color:var(--color-fg-muted)}
+.g-chart{position:relative;width:100%}
+.g-chart svg{display:block;width:100%;overflow:visible}
+.g-h-xl{min-height:620px}.g-h-md{min-height:340px}.g-h-sm{min-height:260px}.g-h-xs{min-height:180px}.g-h-flags{min-height:110px}.g-h-sec{min-height:420px}.g-h-db{min-height:200px}
+.g-ax text,.g-lab{fill:var(--cds-text-secondary);font-size:var(--cds-font-size-caption);font-family:var(--font-anthropic-sans)}
+.g-val{fill:var(--color-fg);font-size:var(--cds-font-size-caption);font-variant-numeric:tabular-nums}
+.g-ax line,.g-ax path{stroke:var(--cds-chart-axis)}
+.g-grid line{stroke:var(--cds-chart-grid)}
+.g-tip{position:absolute;pointer-events:none;background:var(--cds-surface-popover);border:1px solid var(--cds-border);box-shadow:var(--cds-shadow-popover);border-radius:var(--cds-radius);padding:var(--cds-pad-sm) var(--cds-pad-md);font-size:var(--cds-font-size-caption);line-height:1.45;white-space:nowrap;z-index:2}
+.g-tip b{font-weight:var(--cds-font-weight-medium)}
+.g-legend{display:flex;flex-wrap:wrap;gap:var(--cds-gap-sm) var(--cds-gap-lg);margin:0 0 var(--cds-gap-sm);font-size:var(--cds-font-size-caption);color:var(--color-fg-muted)}
+.g-legend span{display:inline-flex;align-items:center;gap:6px}
+.g-sw{display:inline-block;width:14px;height:4px;border-radius:2px}
+.g-dot{display:inline-block;width:10px;height:10px;border-radius:50%}
+.g-note{color:var(--color-fg-muted);font-size:var(--cds-font-size-caption);margin:var(--cds-gap-sm) 0 0;line-height:1.5}
+.g-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:var(--cds-gap-sm);margin:var(--cds-gap-sm) 0 var(--cds-gap-md)}
+.g-stat{border-left:3px solid var(--cds-chart-reference);padding:2px var(--cds-pad-sm)}
+.g-stat-n{display:block;font-family:var(--font-anthropic-serif);font-weight:400;font-size:var(--cds-font-size-heading);font-variant-numeric:tabular-nums}
+.g-stat-l{display:block;font-size:var(--cds-font-size-caption);color:var(--color-fg-muted)}
+.g-cmp{display:grid;gap:var(--cds-gap-md)}
+.g-cmp-row{display:grid;grid-template-columns:minmax(0,1fr);gap:4px}
+.g-cmp-name{font-size:var(--cds-font-size-body)}
+.g-bar{display:grid;grid-template-columns:5em minmax(0,1fr) 3.5em;align-items:center;gap:var(--cds-gap-sm);font-size:var(--cds-font-size-caption);color:var(--color-fg-muted)}
+.g-bar-track{height:10px;background:var(--cds-chart-grid);border-radius:5px;overflow:hidden}
+.g-bar-fill{height:100%;border-radius:5px;width:0}
+.g-bar-num{text-align:right;color:var(--color-fg);font-variant-numeric:tabular-nums}
+.g-quote{border-left:3px solid var(--cds-chart-reference);padding:var(--cds-pad-sm) var(--cds-pad-md);margin:var(--cds-gap-md) 0;color:var(--color-fg)}
+.g-steps{list-style:none;padding:0;margin:var(--cds-gap-md) 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:var(--cds-gap-sm)}
+.g-steps li{border-top:3px solid var(--cds-chart-reference);padding:var(--cds-pad-sm) 0 0;font-size:var(--cds-font-size-body);line-height:1.45}
+.g-steps b{display:block;font-weight:var(--cds-font-weight-medium)}
+.g-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:var(--cds-gap-md);margin:0 0 var(--cds-gap-md)}
+.g-form label{display:grid;gap:4px;font-size:var(--cds-font-size-caption);color:var(--color-fg-muted)}
+.g-form input{box-sizing:border-box;width:100%;min-width:0;font:inherit;font-size:16px;color:var(--color-fg);background:var(--color-bg);border:1px solid var(--color-border-line);border-radius:var(--cds-radius);padding:8px 10px;min-height:42px}
+.g-form input:focus-visible,.g-btn:focus-visible{outline:2px solid var(--color-fg);outline-offset:2px}
+.g-presets{display:flex;flex-wrap:wrap;gap:var(--cds-gap-xs);align-items:center;font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);margin:0 0 var(--cds-gap-md)}
+.g-btn{font:inherit;font-size:var(--cds-font-size-caption);color:var(--color-fg);background:var(--color-bg);border:1px solid var(--color-border-line);border-radius:var(--cds-radius);padding:8px 12px;min-height:40px;cursor:pointer}
+.g-out{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:var(--cds-gap-md);margin:0 0 var(--cds-gap-md)}
+.g-verdict li{margin:0 0 var(--cds-gap-sm)}
+.g-page details{margin:var(--cds-gap-xl) 0 0}
+.g-page summary{cursor:pointer;font-weight:var(--cds-font-weight-medium)}
+.g-page a{color:inherit}
+</style>
+
+<div class="g-page" data-read lang="en">
+
+<header id="top">
+<h1 class="g-title">Women don't out-earn men – not in Hungary, not in the EU, not in the US</h1>
+<p class="g-lede">Women's average gross hourly pay is <b data-draw="num" data-source="eu_gap_2024" data-field="gap" data-where="geo=HU">—</b>% below men's in Hungary and <b data-draw="num" data-source="eu_gap_2024" data-field="gap" data-where="geo=EU27_2020">—</b>% below across the EU. Luxembourg is the only EU country where women earn slightly more per hour (<b data-draw="num" data-source="eu_gap_2024" data-field="gap" data-where="geo=LU">—</b>%), yet even there women's pensions are <b data-draw="num" data-source="eu_gap_2024" data-field="pension_gap" data-where="geo=LU">—</b>% lower. Which number you quote depends on what you measure, the data are noisier than headlines suggest, and the gap now carries a legal price tag for companies.</p>
+<nav class="g-nav" aria-label="Sections"><a href="#what-we-measure">What we measure</a><a href="#eu-countries">EU ranking</a><a href="#spread">Spread</a><a href="#selection">Who works</a><a href="#trend">Trends</a><a href="#noise">Noise and human error</a><a href="#cost">Cost to companies</a><a href="#age">Age</a><a href="#ceiling">Glass ceiling</a><a href="#sectors">Sectors</a><a href="#public-private">Public vs private</a><a href="#parttime">Part-time</a><a href="#pensions">Pensions</a><a href="#paradox">Paradox</a><a href="#explanations">Explanations</a><a href="#verdict">Verdict</a></nav>
+</header>
+
+<div class="g-kpis" id="headline">
+  <div class="g-card" id="kpi-hu" data-embeddable>
+    <div class="g-kpi-label">Hungary · pay gap, 2024</div>
+    <div class="g-kpi-num"><span data-draw="num" data-source="eu_gap_2024" data-field="gap" data-where="geo=HU">—</span>%</div>
+    <p class="g-kpi-note">average gross hourly pay, Eurostat (provisional)</p>
+  </div>
+  <div class="g-card" id="kpi-eu" data-embeddable>
+    <div class="g-kpi-label">EU-27 · pay gap, 2024</div>
+    <div class="g-kpi-num"><span data-draw="num" data-source="eu_gap_2024" data-field="gap" data-where="geo=EU27_2020">—</span>%</div>
+    <p class="g-kpi-note">average gross hourly pay, Eurostat (provisional)</p>
+  </div>
+  <div class="g-card" id="kpi-us" data-embeddable>
+    <div class="g-kpi-label">United States · pay gap, 2025</div>
+    <div class="g-kpi-num"><span data-draw="num" data-source="oecd_trend" data-field="gap" data-where="area=USA&amp;year=2025">—</span>%</div>
+    <p class="g-kpi-note">median full-time earnings, OECD – a different measure from the EU figures</p>
+  </div>
+  <div class="g-card" id="kpi-ahead" data-embeddable>
+    <div class="g-kpi-label">EU countries where women earn more per hour</div>
+    <div class="g-kpi-num"><span data-draw="cnum" data-source="women_ahead" data-dec="0">—</span> of 27</div>
+    <p class="g-kpi-note">2024, unadjusted gap below zero</p>
+  </div>
+</div>
+
+<p class="g-part">Part 1 · Reading the numbers</p>
+<section class="g-sec" id="what-we-measure" data-embeddable>
+<h2>It matters what we measure: five questions to ask before quoting a pay gap</h2>
+<div class="g-qs">
+  <div class="g-card g-q"><h3>1. Average or median?</h3><p>The average is pulled up by a few very high earners, most of them men. The median, the middle earner, is less sensitive to them. Eurostat reports the average, the OECD the median.</p></div>
+  <div class="g-card g-q"><h3>2. Per hour, per month or per lifetime?</h3><p>An hourly gap ignores that women work fewer paid hours and are less often employed. Monthly, yearly and lifetime gaps, such as pensions, are much larger.</p></div>
+  <div class="g-card g-q"><h3>3. Raw or adjusted?</h3><p>The raw (unadjusted) gap compares all women with all men. The adjusted gap compares women and men in similar jobs, with similar hours and experience. They answer different questions.</p></div>
+  <div class="g-card g-q"><h3>4. Which people are counted?</h3><p>Eurostat covers employees of firms with 10 or more staff; the OECD covers full-time employees only. If few women work, those who do tend to be higher earners, which shrinks the gap.</p></div>
+  <div class="g-card g-q"><h3>5. Which source and year, and is it final?</h3><p>Most 2024 figures are still provisional, and series have breaks when methods change. A change of one or two points can be noise rather than progress.</p></div>
+</div>
+<h3 id="measures-title">Depending on the measure, Hungary's gap is anywhere from <span data-draw="num" data-source="measures" data-field="hu" data-where="key=bottom">—</span>% to <span data-draw="num" data-source="measures" data-field="hu" data-where="key=overall">—</span>%</h3>
+<div class="g-legend" aria-hidden="true"><span><i class="g-dot" data-swatch="hu"></i>Hungary</span><span><i class="g-dot" data-swatch="eu"></i>EU</span></div>
+<div class="g-chart g-h-sm" data-draw="measures-dots" data-source="measures" role="img" aria-label="Dot plot: Hungary's and the EU's gender gap under six different measures"></div>
+<p class="g-note">Sources: Eurostat sdg_05_20 (2024), earn_gr_goeg (2018, latest), ilc_pnp13 (2025); OECD Gender wage gap (2024). The OECD publishes no deciles for the EU as a whole.</p>
+</section>
+
+<section class="g-sec" id="eu-countries" data-embeddable>
+<h2>Hungary has one of the EU's widest gaps</h2>
+<p>Unadjusted gender pay gap in each EU member state, 2024. The longer the bar, the less women earn per hour than men. A negative value means women earn more.</p>
+<div class="g-chart g-h-xl" data-draw="eu-bars" data-source="eu_gap_2024" role="img" aria-label="Horizontal bar chart: the gender pay gap in each EU member state in 2024, Hungary and the EU average highlighted"></div>
+<p class="g-note">Source: Eurostat sdg_05_20. Most 2024 figures are provisional. Average gross hourly earnings of employees in firms with 10 or more staff.</p>
+</section>
+
+<section class="g-sec" id="spread" data-embeddable>
+<h2>How spread out is Europe? A wide range, narrowing slowly</h2>
+<p>The EU average hides a wide spread: in 2024 the gap ranged from <b data-draw="num" data-source="dist2024" data-field="value" data-where="stat=min">—</b>% to <b data-draw="num" data-source="dist2024" data-field="value" data-where="stat=max">—</b>%. The standard deviation across countries, a measure of how far countries typically sit from the middle, fell from <b data-draw="num" data-source="spread" data-field="sd" data-where="year=2010">—</b> points in 2010 to <b data-draw="num" data-source="spread" data-field="sd" data-where="year=2024">—</b> in 2024. Countries are converging, but slowly.</p>
+<div class="g-stats" id="spread-stats">
+  <div class="g-stat"><b class="g-stat-n"><span data-draw="num" data-source="dist2024" data-field="value" data-where="stat=mean">—</span>%</b><span class="g-stat-l">simple mean of 27 countries</span></div>
+  <div class="g-stat"><b class="g-stat-n"><span data-draw="num" data-source="dist2024" data-field="value" data-where="stat=median">—</span>%</b><span class="g-stat-l">median country</span></div>
+  <div class="g-stat"><b class="g-stat-n"><span data-draw="num" data-source="dist2024" data-field="value" data-where="stat=sd">—</span> pts</b><span class="g-stat-l">standard deviation</span></div>
+  <div class="g-stat"><b class="g-stat-n"><span data-draw="num" data-source="dist2024" data-field="value" data-where="stat=range">—</span> pts</b><span class="g-stat-l">range, highest minus lowest</span></div>
+</div>
+<h3>Every country in 2024</h3>
+<div class="g-chart g-h-xs" data-draw="dist-strip" data-source="eu_gap_2024 dist2024" role="img" aria-label="Strip plot: each EU country's pay gap in 2024 on one axis, with the mean and median marked"></div>
+<p class="g-note">The simple mean of countries differs from the EU average, which weights each country by its number of employees.</p>
+<h3>The spread over time</h3>
+<div class="g-legend" aria-hidden="true"><span><i class="g-sw" data-swatch="band"></i>middle half of countries</span><span><i class="g-sw" data-swatch="range"></i>lowest to highest</span><span><i class="g-sw" data-swatch="ink"></i>median country</span><span><i class="g-sw" data-swatch="hu"></i>Hungary</span></div>
+<div class="g-chart g-h-md" data-draw="spread-band" data-source="spread eu_trend_all" role="img" aria-label="Band chart: range and middle half of EU countries' pay gaps, 2010 to 2024, with Hungary"></div>
+<p class="g-note">Source: Eurostat sdg_05_20, member states only. Hover a year for its figures.</p>
+</section>
+
+<section class="g-sec" id="selection" data-embeddable>
+<h2>A small gap isn't always good news: it matters who works</h2>
+<p>Italy and Romania have small pay gaps, but far fewer women than men work there. If mainly well-qualified, well-paid women take jobs, women's average pay is high. Economists call this the <b>selection effect</b>. Across the EU the two measures are weakly and negatively related: the correlation is <b data-draw="cnum" data-source="corr" data-dec="2">—</b>.</p>
+<div class="g-chart g-h-md" data-draw="scatter" data-source="eu_gap_2024 corr" role="img" aria-label="Scatter plot: gender employment gap against gender pay gap in EU member states, 2024"></div>
+<p class="g-note">Horizontal: how many percentage points lower women's employment rate is (age 20–64). Vertical: the pay gap. Source: Eurostat sdg_05_30, sdg_05_20, 2024.</p>
+</section>
+
+<section class="g-sec" id="trend" data-embeddable>
+<h2>The gap is shrinking slowly: in the US it fell by more than half in 50 years</h2>
+<p>The gap between men's and women's median full-time earnings, in the OECD's comparable series. In the United States it was <b data-draw="num" data-source="oecd_trend" data-field="gap" data-where="area=USA&amp;year=1973">—</b>% in 1973 and <b data-draw="num" data-source="oecd_trend" data-field="gap" data-where="area=USA&amp;year=2025">—</b>% in 2025. Hungary stood at <b data-draw="num" data-source="oecd_trend" data-field="gap" data-where="area=HUN&amp;year=2024">—</b>% in 2024, the OECD average at <b data-draw="num" data-source="oecd_trend" data-field="gap" data-where="area=OECD&amp;year=2024">—</b>%.</p>
+<div class="g-legend" aria-hidden="true"><span><i class="g-sw" data-swatch="hu"></i>Hungary</span><span><i class="g-sw" data-swatch="us"></i>United States</span><span><i class="g-sw" data-swatch="eu"></i>EU27</span><span><i class="g-sw" data-swatch="oecd"></i>OECD average</span></div>
+<div class="g-chart g-h-md" data-draw="oecd-lines" data-source="oecd_trend" role="img" aria-label="Line chart: the pay gap from 1973 to 2025 in the United States, Hungary, the EU27 and the OECD"></div>
+<p class="g-note">Source: OECD Gender wage gap (median, full-time employees). Hungary's OECD series swings sharply and has a method break in 2019 (Eurostat flags a break that year too), so read Hungary's trend from the Eurostat chart below.</p>
+<h3 id="trend-eu-title">Hungary has stalled above the EU average</h3>
+<p>On Eurostat's hourly measure the EU average has fallen steadily since 2010, while Hungary has moved between 14% and 20%. Circles mark method breaks in Hungary's series.</p>
+<div class="g-legend" aria-hidden="true"><span><i class="g-sw" data-swatch="hu"></i>Hungary</span><span><i class="g-sw" data-swatch="eu"></i>EU average</span></div>
+<div class="g-chart g-h-sm" data-draw="eurostat-lines" data-source="eurostat_trend" role="img" aria-label="Line chart: Hungary's and the EU's pay gap, 2002 to 2024, Eurostat"></div>
+<p class="g-note">Source: Eurostat sdg_05_20.</p>
+</section>
+
+<section class="g-sec" id="noise" data-embeddable>
+<h2>Noise, breaks and human error: how the numbers can mislead</h2>
+<p>Pay statistics come from surveys and payroll records that people design, fill in, code and revise. Each step can add error. Three checks help tell a real change from noise.</p>
+
+<h3>1. Two official sources, two different answers</h3>
+<p>For Hungary in 2024, Eurostat reports <b data-draw="num" data-source="eurostat_trend" data-field="gap" data-where="geo=HU&amp;year=2024">—</b>% and the OECD <b data-draw="num" data-source="oecd_trend" data-field="gap" data-where="area=HUN&amp;year=2024">—</b>%. Neither is wrong: one compares the average hourly pay of all employees, the other the median pay of full-timers. Quoting one next to another country's figure from the other source is a common mistake.</p>
+<div class="g-legend" aria-hidden="true"><span><i class="g-sw" data-swatch="hu"></i>Eurostat, average hourly pay</span><span><i class="g-sw" data-swatch="us"></i>OECD, median full-time pay</span></div>
+<div class="g-chart g-h-sm" data-draw="sources-lines" data-source="eurostat_trend oecd_trend" role="img" aria-label="Line chart: Hungary's pay gap according to Eurostat and the OECD, 2002 to 2025"></div>
+
+<h3>2. Year-to-year changes: Hungary's series is far noisier</h3>
+<p>Since 2010 the EU average has moved by at most <b data-draw="num" data-source="noise" data-field="max_abs" data-where="geo=EU27_2020">—</b> points a year, almost always downwards. Hungary's figure has jumped by up to <b data-draw="num" data-source="noise" data-field="max_abs" data-where="geo=HU">—</b> points, partly because of method breaks. The typical size of a yearly move (standard deviation) is <b data-draw="num" data-source="noise" data-field="sd_change" data-where="geo=HU">—</b> points for Hungary against <b data-draw="num" data-source="noise" data-field="sd_change" data-where="geo=EU27_2020">—</b> for the EU. A one-year "improvement" in Hungary says little.</p>
+<div class="g-legend" aria-hidden="true"><span><i class="g-sw" data-swatch="hu"></i>Hungary</span><span><i class="g-sw" data-swatch="eu"></i>EU average</span></div>
+<div class="g-chart g-h-sm" data-draw="yoy-bars" data-source="yoy" role="img" aria-label="Bar chart: yearly change in the pay gap, Hungary and the EU, 2011 to 2024"></div>
+<p class="g-note">Change from the previous year in percentage points; below zero means the gap narrowed. Outlined bars: a year with a method break.</p>
+
+<h3>3. Most of the latest figures are not final</h3>
+<p><b data-draw="num" data-source="provisional" data-field="n" data-where="key=provisional">—</b> of the 27 member states' 2024 figures are provisional and may still be revised. The chart shows the status of each figure.</p>
+<div class="g-chart g-h-flags" data-draw="flags-bars" data-source="flags" role="img" aria-label="Bar chart: number of EU countries whose 2024 pay gap figure is final, provisional, estimated or otherwise flagged"></div>
+
+<h3>Five common reading mistakes</h3>
+<ul>
+<li><b>Reading the raw gap as "less pay for the same work".</b> The raw gap mixes in differences in jobs, sectors and hours.</li>
+<li><b>Comparing different measures.</b> An average hourly figure for one country next to a median full-time figure for another.</li>
+<li><b>Treating noise or a method break as a trend.</b> Hungary's jumps in 2017 and 2019 coincide with method breaks.</li>
+<li><b>Ignoring who is counted.</b> A low gap in a country where few women work may reflect selection, not equality.</li>
+<li><b>Payroll misclassification inside companies.</b> In a company's own pay report, grouping different jobs together, or splitting equal jobs, can create or hide a gap. Under the new EU rules this classification is the employer's responsibility.</li>
+</ul>
+</section>
+
+<section class="g-sec" id="cost" data-embeddable>
+<h2>What does the gap cost a company?</h2>
+<p>Since the EU Pay Transparency Directive, a pay gap is no longer only a statistic for employers in the EU. Member states had to turn it into national law by 7 June 2026. Its main obligations:</p>
+<ol class="g-steps">
+  <li><b>Before hiring</b>Candidates must be told the starting pay or its range, and employers may not ask about pay history.</li>
+  <li><b>On request</b>Workers can ask for the average pay of women and men doing the same work or work of equal value.</li>
+  <li><b>Reporting</b>Employers with 250+ staff report their gender pay gap every year from June 2027; those with 150–249 every three years from 2027; those with 100–149 from 2031.</li>
+  <li><b>5% trigger</b>If the gap in any category of workers is 5% or more, cannot be justified by objective, gender-neutral criteria and is not fixed within six months, a joint pay assessment with worker representatives is required.</li>
+  <li><b>Enforcement</b>Once a worker shows facts that suggest discrimination, the employer must prove there was none. Victims are entitled to full compensation including back pay, and member states set fines.</li>
+</ol>
+<p class="g-note">Source: <a href="https://eur-lex.europa.eu/eli/dir/2023/970/oj">Directive (EU) 2023/970</a>. National laws may go further; check how your country transposed it.</p>
+
+<h3 id="calculator-title">Calculator: what would closing the gap cost?</h3>
+<p>Enter your own assumptions. The calculator raises women's average pay to men's level, for the whole gap and for the part you consider unexplained. It is a simplification: in a real company the cost depends on which jobs the gap sits in.</p>
+<div class="g-presets" id="calc-presets"><span>Use the gap of:</span><button type="button" class="g-btn" data-preset="HU">Hungary</button><button type="button" class="g-btn" data-preset="EU27_2020">EU average</button><button type="button" class="g-btn" data-preset="USA">United States</button></div>
+<div class="g-form" id="calc-form">
+  <label>Employees<input type="number" id="c-staff" min="1" step="1" value="250" inputmode="numeric"></label>
+  <label>Women among employees (%)<input type="number" id="c-women" min="0" max="100" step="1" value="45" inputmode="decimal"></label>
+  <label>Men's average gross monthly pay (EUR)<input type="number" id="c-pay" min="0" step="50" value="2000" inputmode="decimal"></label>
+  <label>Pay gap in your company (%)<input type="number" id="c-gap" min="0" max="60" step="0.1" placeholder="Hungary's rate" inputmode="decimal"></label>
+  <label>Unexplained share of the gap (%)<input type="number" id="c-unexpl" min="0" max="100" step="5" value="50" inputmode="decimal"></label>
+  <label>Employer's social contributions (%)<input type="number" id="c-contrib" min="0" max="60" step="0.5" value="13" inputmode="decimal"></label>
+</div>
+<div data-draw="cost" data-source="eu_gap_2024 oecd_trend"></div>
+<p class="g-note">Defaults are illustrative assumptions, not data: 250 staff, 45% women, EUR 2,000 a month, half of the gap unexplained, and 13% employer contributions (Hungary's social contribution tax rate). With no gap entered, the calculator uses Hungary's 2024 national gap. Other costs, such as compensation claims, reporting work and staff turnover, are not included.</p>
+</section>
+
+<p class="g-part">Part 2 · Where the gap comes from</p>
+<section class="g-sec" id="age" data-embeddable>
+<h2>The gap opens during the child-rearing years</h2>
+<p>In Hungary the gap is <b data-draw="num" data-source="hu_age_2024" data-field="gap" data-where="age=Under 25">—</b>% for workers under 25, but <b data-draw="num" data-source="hu_age_2024" data-field="gap" data-where="age=35–44">—</b>% for those aged 35–44. This fits the research: using data from 134 countries, Kleven, Landais and Leite-Mariante find that men's and women's employment moves in parallel until the first child, then diverges sharply and for good. In developed economies this "child penalty" becomes the main driver of gender inequality.</p>
+<div class="g-chart g-h-sm" data-draw="age-bars" data-source="hu_age_2024" role="img" aria-label="Bar chart: the pay gap by age group in Hungary, 2024"></div>
+<p class="g-note">Source: Eurostat earn_gr_gpgr2ag, 2024 (provisional); research: <a href="https://www.nber.org/papers/w31649">Kleven, Landais &amp; Leite-Mariante, The Child Penalty Atlas, NBER w31649</a>.</p>
+</section>
+
+<section class="g-sec" id="ceiling" data-embeddable>
+<h2>Glass ceiling: the gap is widest at the top of the pay scale</h2>
+<p>At the threshold of the top 10% of earners, Hungary's gap is <b data-draw="num" data-source="oecd_deciles" data-field="gap" data-where="id=HUN_D9">—</b>%; among the lowest earners it is only <b data-draw="num" data-source="oecd_deciles" data-field="gap" data-where="id=HUN_D1">—</b>%. In the US the figures are <b data-draw="num" data-source="oecd_deciles" data-field="gap" data-where="id=USA_D9">—</b>% and <b data-draw="num" data-source="oecd_deciles" data-field="gap" data-where="id=USA_D1">—</b>%. Minimum wages partly compress pay at the bottom, while senior and specialist jobs open the distance at the top.</p>
+<div class="g-legend" aria-hidden="true"><span><i class="g-sw" data-swatch="hu"></i>Hungary (2024)</span><span><i class="g-sw" data-swatch="us"></i>United States (2025)</span></div>
+<div class="g-chart g-h-sm" data-draw="decile-bars" data-source="oecd_deciles" role="img" aria-label="Grouped bar chart: the pay gap at the bottom 10%, the median and the top 10%, Hungary and the US"></div>
+<p class="g-note">Source: OECD Gender wage gap, deciles (full-time employees).</p>
+</section>
+
+<section class="g-sec" id="sectors" data-embeddable>
+<h2>Where do women earn more? In two Hungarian sectors</h2>
+<p>Finance and insurance has the widest gap, <b data-draw="num" data-source="hu_sector_2024" data-field="gap" data-where="nace=K">—</b>%. In transport (<b data-draw="num" data-source="hu_sector_2024" data-field="gap" data-where="nace=H">—</b>%) and real estate (<b data-draw="num" data-source="hu_sector_2024" data-field="gap" data-where="nace=L">—</b>%) women's average hourly pay is higher. The likely reason is the job mix: in transport women more often work in office and planning roles, men as drivers and loaders. The statistics don't break this down further.</p>
+<div class="g-chart g-h-sec" data-draw="sector-bars" data-source="hu_sector_2024" role="img" aria-label="Horizontal bar chart: the pay gap by sector in Hungary, 2024"></div>
+<p class="g-note">Source: Eurostat earn_gr_gpgr2, 2024 (provisional). Negative values: women's average hourly pay is higher.</p>
+</section>
+
+<section class="g-sec" id="public-private" data-embeddable>
+<h2>Public vs private: in almost every country the state pays more equally</h2>
+<p>In <b data-draw="num" data-source="ownership" data-field="n" data-where="key=public_lower">—</b> of the <b data-draw="num" data-source="ownership" data-field="n" data-where="key=countries">—</b> countries with data, the gap is smaller in publicly owned employers than in private ones. Hungary is close to the exception: <b data-draw="num" data-source="eu_gap_2024" data-field="gap_public" data-where="geo=HU">—</b>% in the public sector against <b data-draw="num" data-source="eu_gap_2024" data-field="gap_private" data-where="geo=HU">—</b>% in the private sector.</p>
+<div class="g-legend" aria-hidden="true"><span><i class="g-dot" data-swatch="a"></i>Public ownership</span><span><i class="g-dot" data-swatch="b"></i>Private ownership</span></div>
+<div class="g-chart g-h-db" data-draw="own-dumbbell" data-source="eu_gap_2024" role="img" aria-label="Dumbbell chart: the pay gap in public and private employers by EU country, 2024"></div>
+<p class="g-note">Source: Eurostat earn_gr_gpgr2ct, 2024. Countries without published data are left out.</p>
+</section>
+
+<section class="g-sec" id="parttime" data-embeddable>
+<h2>Part-time work: a European pattern Hungary doesn't share</h2>
+<p>Across the EU <b data-draw="num" data-source="eu_gap_2024" data-field="parttime_women" data-where="geo=EU27_2020">—</b>% of employed women work part-time, against <b data-draw="num" data-source="eu_gap_2024" data-field="parttime_men" data-where="geo=EU27_2020">—</b>% of men. In Hungary only <b data-draw="num" data-source="eu_gap_2024" data-field="parttime_women" data-where="geo=HU">—</b>% of women do. Part-time work cuts monthly and lifetime earnings, so it matters for the overall earnings gap more than for the hourly one.</p>
+<div class="g-legend" aria-hidden="true"><span><i class="g-dot" data-swatch="a"></i>Women</span><span><i class="g-dot" data-swatch="b"></i>Men</span></div>
+<div class="g-chart g-h-db" data-draw="pt-dumbbell" data-source="eu_gap_2024" role="img" aria-label="Dumbbell chart: share of women and men working part-time by EU country, 2025"></div>
+<p class="g-note">Source: Eurostat lfsa_eppga, 2025, employed people aged 20–64.</p>
+</section>
+
+<section class="g-sec" id="pensions" data-embeddable>
+<h2>Pensions: where a lifetime of gaps adds up</h2>
+<p>In <b data-draw="num" data-source="pension_cmp" data-field="n" data-where="key=pension_higher">—</b> of 27 countries the pension gap is larger than the hourly pay gap. Luxembourg, where women earn slightly more per hour, has a pension gap of <b data-draw="num" data-source="eu_gap_2024" data-field="pension_gap" data-where="geo=LU">—</b>%. Hungary's is <b data-draw="num" data-source="eu_gap_2024" data-field="pension_gap" data-where="geo=HU">—</b>%, below the EU's <b data-draw="num" data-source="eu_gap_2024" data-field="pension_gap" data-where="geo=EU27_2020">—</b>%.</p>
+<div class="g-legend" aria-hidden="true"><span><i class="g-dot" data-swatch="a"></i>Pension gap, 65+ (2025)</span><span><i class="g-dot" data-swatch="b"></i>Hourly pay gap (2024)</span></div>
+<div class="g-chart g-h-db" data-draw="pension-dumbbell" data-source="eu_gap_2024" role="img" aria-label="Dumbbell chart: pension gap and hourly pay gap by EU country"></div>
+<p class="g-note">Sources: Eurostat ilc_pnp13 (average gender pension gap, 65 and over, 2025) and sdg_05_20 (2024).</p>
+</section>
+
+<section class="g-sec" id="paradox" data-embeddable>
+<h2>The paradox: women are better educated, yet earn less</h2>
+<p>Far more young women than men hold a degree, and Hungary has more women managers than the EU average. Yet the overall earnings gap, which also counts fewer paid hours and lower employment, is much larger than the hourly gap, and in old age it becomes a pension gap.</p>
+<div class="g-two">
+  <div class="g-card" id="paradox-hu"><h3 class="g-cmp-name" style="margin:0 0 var(--cds-gap-md)">Hungary</h3><div class="g-cmp" data-draw="cmp" data-geo="HU" data-source="context"></div></div>
+  <div class="g-card" id="paradox-eu"><h3 class="g-cmp-name" style="margin:0 0 var(--cds-gap-md)">EU-27</h3><div class="g-cmp" data-draw="cmp" data-geo="EU27_2020" data-source="context"></div></div>
+</div>
+<p class="g-note">Sources: Eurostat sdg_04_20, tqoe1c2, lfsa_eppga, ilc_pnp13 (2025); the overall earnings gap (earn_gr_goeg) was last published for 2018.</p>
+</section>
+
+<section class="g-sec" id="explanations">
+<h2>What explains the gap, and what remains unexplained?</h2>
+<p>Economists estimate the adjusted gap by comparing women and men with the same education, experience, occupation and industry. The best-known review, by Blau and Kahn, studied the US from 1980 to 2010:</p>
+<ul>
+<li>By 2010, education and experience together explained little of the gap.</li>
+<li>Differences in occupation and industry remained important: women and men work in different fields.</li>
+<li>The gap narrowed most slowly at the top of the pay scale. In highly skilled jobs, career breaks and shorter hours still carry a large penalty.</li>
+<li>Experimental studies show discrimination cannot be ruled out. Psychological traits, such as attitudes to competition, explain only a small to moderate part.</li>
+</ul>
+<p class="g-quote">In short: "women are paid less for the same work" overstates what the raw figure shows, and "there is no pay gap" is wrong too. The gap is real, and it comes mostly from who does which job, for how many hours, and who carries the cost of raising children.</p>
+<p class="g-note">Source: <a href="https://www.nber.org/papers/w21913">Blau &amp; Kahn, The Gender Wage Gap: Extent, Trends, and Explanations, NBER w21913</a> (Journal of Economic Literature, 2017). The list follows the paper's abstract.</p>
+</section>
+
+<section class="g-sec" id="verdict">
+<h2>Verdict: do women earn more than men?</h2>
+<ul class="g-verdict">
+<li><b>On average, no.</b> In Hungary, the EU and the US men earn more per hour, and more still per month and over a lifetime.</li>
+<li><b>There are exceptions:</b> Luxembourg, and two Hungarian sectors (transport, real estate), where women's average hourly pay is higher, mostly because women there do different jobs.</li>
+<li><b>The gap is smaller for the young</b> and widens after children arrive, which is why many call it a "motherhood gap".</li>
+<li><b>The number depends on the measure,</b> and the latest figures are noisy and provisional. Ask the five questions before quoting one.</li>
+<li><b>For EU employers it now has a cost:</b> reporting, explaining any gap of 5% or more, and compensation if they can't.</li>
+</ul>
+</section>
+
+<details id="definitions">
+<summary>Definitions and method</summary>
+<p><b>Unadjusted pay gap (Eurostat):</b> (men's average gross hourly earnings − women's) ÷ men's. Employees of firms with 10 or more staff; agriculture and public administration excluded.</p>
+<p><b>OECD gender wage gap:</b> the difference between men's and women's median earnings of full-time employees, as a share of men's. The deciles measure the same at the bottom and top 10% of each distribution.</p>
+<p><b>Overall earnings gap:</b> combines the hourly pay gap, the gap in monthly paid hours and the gap in employment rates.</p>
+<p><b>Pension gap:</b> how much lower women's average pension is than men's, people aged 65 and over.</p>
+<p><b>Adjusted pay gap:</b> the gap remaining between women and men with the same characteristics (education, experience, occupation, industry, hours). Not an official statistic: researchers estimate it, and the result depends on what the model includes.</p>
+<p><b>Standard deviation:</b> how far values typically sit from their mean. Used here for the spread between countries and for the size of year-to-year changes.</p>
+</details>
+</div>
+
+<script>
+window.G = (() => {
+  const fmt = (v, d = 1) => v == null || !isFinite(v) ? '—' : Number(v).toLocaleString('en-US', {minimumFractionDigits: d, maximumFractionDigits: d});
+  const C = () => { const k = dash.colors; return {hu: k[0], us: k[1], eu: k[2], a: k[3] || k[1], b: k[4] || k[2], oecd: 'var(--cds-chart-muted)', muted: 'var(--cds-chart-muted)', ref: 'var(--cds-chart-reference)', ink: 'var(--color-fg)'}; };
+  const where = (rows, w) => { const p = (w || '').split('&').filter(Boolean).map((s) => s.split('=').map(decodeURIComponent)); return (rows || []).find((r) => p.every(([k, v]) => String(r[k]) === v)); };
+  const status = (el, ...ss) => { const bad = ss.find((s) => s.status !== 'ok'); if (!bad) return true; el.replaceChildren(); const p = document.createElement('p'); p.className = 'g-note'; p.textContent = bad.status === 'error' ? 'This data could not be loaded.' : '—'; el.append(p); return false; };
+  const tip = (el) => { const t = document.createElement('div'); t.className = 'g-tip'; t.hidden = true; el.append(t);
+    return { show(lines, x, y) { t.replaceChildren(...lines.map((l, i) => { const d = document.createElement('div'); if (i === 0) { const b = document.createElement('b'); b.textContent = l; d.append(b); } else d.textContent = l; return d; })); t.hidden = false;
+        const w = el.clientWidth, tw = t.offsetWidth; t.style.left = Math.max(0, Math.min(w - tw, x + 12)) + 'px'; t.style.top = Math.max(0, y - t.offsetHeight - 8) + 'px'; },
+      hide() { t.hidden = true; } }; };
+  const measure = (svg, texts, cls) => { const g = svg.append('g').attr('class', cls || 'g-lab'); let m = 0; texts.forEach((s) => { const n = g.append('text').text(s).node(); m = Math.max(m, n.getComputedTextLength()); }); g.remove(); return m; };
+  const svgOf = (el, H) => { el.replaceChildren(); const W = el.clientWidth; const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('height', H).attr('aria-hidden', 'true'); return {W, svg}; };
+  const pct = (v, d = 0) => fmt(v, d) + '%';
+  const hbar = (el, rows, o) => {
+    const rowH = o.rowH || 22; el.replaceChildren(); const W = el.clientWidth; const svg = d3.select(el).append('svg').attr('aria-hidden', 'true');
+    const lw = measure(svg, rows.map(o.label)) + 10; const vw = measure(svg, rows.map((r) => pct(o.value(r), 1)), 'g-val') + 8;
+    const vals = rows.map(o.value), mn = Math.min(0, d3.min(vals)), mx = Math.max(0, d3.max(vals));
+    const m = {l: lw, r: vw, t: 6, b: 24}, H = m.t + m.b + rows.length * rowH; svg.attr('viewBox', `0 0 ${W} ${H}`).attr('height', H);
+    const x = d3.scaleLinear().domain([mn, mx]).nice(5); x.domain([mn, x.domain()[1]]).range([m.l + (mn < 0 ? vw : 0), W - m.r]); const y = d3.scaleBand().domain(rows.map(o.label)).range([m.t, H - m.b]).padding(0.25);
+    svg.append('g').attr('class', 'g-grid').selectAll('line').data(x.ticks(5)).join('line').attr('x1', x).attr('x2', x).attr('y1', m.t).attr('y2', H - m.b);
+    svg.append('g').attr('class', 'g-ax').attr('transform', `translate(0,${H - m.b})`).call(d3.axisBottom(x).ticks(Math.max(2, Math.floor(W / 110))).tickFormat((v) => pct(v)).tickSizeOuter(0)).call((g) => g.select('.domain').remove());
+    const t = tip(el), g = svg.append('g').selectAll('g').data(rows).join('g');
+    g.append('text').attr('class', 'g-lab').attr('x', m.l - 10).attr('y', (r) => y(o.label(r)) + y.bandwidth() / 2).attr('dy', '0.35em').attr('text-anchor', 'end').text(o.label).style('font-weight', (r) => o.hi(r) ? 600 : null).style('fill', (r) => o.hi(r) ? 'var(--color-fg)' : null);
+    g.append('rect').attr('x', (r) => x(Math.min(0, o.value(r)))).attr('y', (r) => y(o.label(r))).attr('height', y.bandwidth()).attr('width', (r) => Math.max(1, Math.abs(x(o.value(r)) - x(0)))).attr('rx', 3).style('fill', o.color);
+    g.append('text').attr('class', 'g-val').attr('x', (r) => o.value(r) < 0 ? x(o.value(r)) - 4 : x(o.value(r)) + 4).attr('text-anchor', (r) => o.value(r) < 0 ? 'end' : 'start').attr('y', (r) => y(o.label(r)) + y.bandwidth() / 2).attr('dy', '0.35em').text((r) => pct(o.value(r), 1));
+    svg.append('line').attr('x1', x(0)).attr('x2', x(0)).attr('y1', m.t).attr('y2', H - m.b).style('stroke', 'var(--cds-chart-axis)');
+    g.append('rect').attr('x', 0).attr('width', W).attr('y', (r) => y(o.label(r)) - 2).attr('height', y.bandwidth() + 4).style('fill', 'transparent')
+      .on('pointermove', (e, r) => { const [px, py] = d3.pointer(e, el); t.show(o.tip(r), px, py); }).on('pointerleave', () => t.hide());
+  };
+  const dumbbell = (el, rows, o) => {
+    const rowH = 20; el.replaceChildren(); const W = el.clientWidth; const svg = d3.select(el).append('svg').attr('aria-hidden', 'true');
+    const lw = measure(svg, rows.map((r) => r.country)) + 10, m = {l: lw, r: 16, t: 6, b: 24}, H = m.t + m.b + rows.length * rowH; svg.attr('viewBox', `0 0 ${W} ${H}`).attr('height', H);
+    const vals = rows.flatMap((r) => [o.a(r), o.b(r)]); const x = d3.scaleLinear().domain([Math.min(0, d3.min(vals)), d3.max(vals)]).nice().range([m.l, W - m.r]); const y = d3.scaleBand().domain(rows.map((r) => r.country)).range([m.t, H - m.b]).padding(0.3);
+    svg.append('g').attr('class', 'g-grid').selectAll('line').data(x.ticks(6)).join('line').attr('x1', x).attr('x2', x).attr('y1', m.t).attr('y2', H - m.b);
+    svg.append('g').attr('class', 'g-ax').attr('transform', `translate(0,${H - m.b})`).call(d3.axisBottom(x).ticks(Math.max(3, Math.floor(W / 100))).tickFormat((v) => pct(v)).tickSizeOuter(0)).call((g) => g.select('.domain').remove());
+    const c = C(), t = tip(el), g = svg.append('g').selectAll('g').data(rows).join('g').attr('transform', (r) => `translate(0,${y(r.country) + y.bandwidth() / 2})`);
+    g.append('text').attr('class', 'g-lab').attr('x', m.l - 10).attr('dy', '0.35em').attr('text-anchor', 'end').text((r) => r.country).style('font-weight', (r) => o.hi(r) ? 600 : null).style('fill', (r) => o.hi(r) ? 'var(--color-fg)' : null);
+    g.append('line').attr('x1', (r) => x(o.a(r))).attr('x2', (r) => x(o.b(r))).style('stroke', 'var(--cds-chart-reference)').style('stroke-width', 2);
+    g.append('circle').attr('cx', (r) => x(o.b(r))).attr('r', 5).style('fill', c.b).style('stroke', 'var(--color-bg)').style('stroke-width', 2);
+    g.append('circle').attr('cx', (r) => x(o.a(r))).attr('r', 5).style('fill', c.a).style('stroke', 'var(--color-bg)').style('stroke-width', 2);
+    g.append('rect').attr('x', 0).attr('width', W).attr('y', -rowH / 2).attr('height', rowH).style('fill', 'transparent')
+      .on('pointermove', (e, r) => { const [px, py] = d3.pointer(e, el); t.show(o.tip(r), px, py); }).on('pointerleave', () => t.hide());
+  };
+  const lines = (el, series, o = {}) => {
+    const H = el.clientHeight || 320; const {W, svg} = svgOf(el, H);
+    const all = series.flatMap((s) => s.pts); const xs = o.xd || d3.extent(all, (p) => p.x), ymax = d3.max(all, (p) => p.y);
+    const m = {l: 8, r: measure(svg, ['40%']) + 12, t: 10, b: 26};
+    const x = d3.scaleLinear().domain(xs).range([m.l, W - m.r]); const y = d3.scaleLinear().domain([Math.min(0, d3.min(all, (p) => p.y)), ymax]).nice().range([H - m.b, m.t]);
+    svg.append('g').attr('class', 'g-grid').selectAll('line').data(y.ticks(5)).join('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y).attr('y2', y);
+    svg.append('g').attr('class', 'g-ax').attr('transform', `translate(${W - m.r},0)`).call(d3.axisRight(y).ticks(5).tickFormat((v) => pct(v)).tickSize(0).tickPadding(8)).call((g) => g.select('.domain').remove());
+    svg.append('g').attr('class', 'g-ax').attr('transform', `translate(0,${H - m.b})`).call(d3.axisBottom(x).ticks(Math.max(3, Math.floor(W / 90))).tickFormat(d3.format('d')).tickSizeOuter(0));
+    const ln = d3.line().defined((p) => p.y != null).x((p) => x(p.x)).y((p) => y(p.y));
+    series.forEach((s) => { const pts = []; s.pts.forEach((p, i) => { if (i && p.x - s.pts[i - 1].x > 1) pts.push({x: p.x - 0.5, y: null}); pts.push(p); });
+      svg.append('path').attr('d', ln(pts)).style('fill', 'none').style('stroke', s.color).style('stroke-width', 2).style('stroke-dasharray', s.dash || null);
+      s.pts.filter((p) => p.mark).forEach((p) => svg.append('circle').attr('cx', x(p.x)).attr('cy', y(p.y)).attr('r', 5).style('fill', 'var(--color-bg)').style('stroke', s.color).style('stroke-width', 2)); });
+    const t = tip(el), cross = svg.append('line').attr('y1', m.t).attr('y2', H - m.b).style('stroke', 'var(--cds-chart-reference)').style('display', 'none');
+    svg.append('rect').attr('x', m.l).attr('y', m.t).attr('width', Math.max(0, W - m.l - m.r)).attr('height', H - m.t - m.b).style('fill', 'transparent')
+      .on('pointermove', (e) => { const [px, py] = d3.pointer(e, el); const yr = Math.round(x.invert(px)); cross.attr('x1', x(yr)).attr('x2', x(yr)).style('display', null);
+        const ls = [String(yr)]; series.forEach((s) => { const p = s.pts.find((q) => q.x === yr); if (p) ls.push(`${s.name}: ${fmt(p.y)}%${p.mark ? ' (method break)' : ''}`); }); t.show(ls, px, py); })
+      .on('pointerleave', () => { t.hide(); cross.style('display', 'none'); });
+  };
+  const colbars = (el, rows, o) => {
+    const H = el.clientHeight || 260; const {W, svg} = svgOf(el, H); const m = {l: 8, r: 8, t: 22, b: 28};
+    const x = d3.scaleBand().domain(rows.map(o.label)).range([m.l, W - m.r]).padding(0.3); const y = d3.scaleLinear().domain([0, d3.max(rows, o.value)]).nice().range([H - m.b, m.t]);
+    svg.append('g').attr('class', 'g-ax').attr('transform', `translate(0,${H - m.b})`).call(d3.axisBottom(x).tickSize(0).tickPadding(8)).call((g) => g.select('.domain').style('stroke', 'var(--cds-chart-axis)'));
+    const t = tip(el), g = svg.append('g').selectAll('g').data(rows).join('g');
+    g.append('rect').attr('x', (r) => x(o.label(r))).attr('width', x.bandwidth()).attr('y', (r) => y(o.value(r))).attr('height', (r) => y(0) - y(o.value(r))).attr('rx', 4).style('fill', o.color);
+    g.append('text').attr('class', 'g-val').attr('x', (r) => x(o.label(r)) + x.bandwidth() / 2).attr('y', (r) => y(o.value(r)) - 6).attr('text-anchor', 'middle').text(o.text);
+    g.append('rect').attr('x', (r) => x(o.label(r))).attr('width', x.bandwidth()).attr('y', m.t).attr('height', H - m.t - m.b).style('fill', 'transparent')
+      .on('pointermove', (e, r) => { const [px, py] = d3.pointer(e, el); t.show(o.tip(r), px, py); }).on('pointerleave', () => t.hide());
+  };
+  return {fmt, pct, C, where, status, tip, measure, svgOf, hbar, dumbbell, lines, colbars};
+})();
+</script>
+
+<script>
+document.querySelectorAll('[data-swatch]').forEach((s) => { const c = G.C(); s.style.background = s.dataset.swatch === 'band' ? 'var(--cds-chart-muted)' : s.dataset.swatch === 'range' ? 'var(--cds-chart-grid)' : c[s.dataset.swatch]; });
+const members = (rows) => rows.filter((r) => r.geo !== 'EU27_2020');
+const quant = (v, p) => { const s = [...v].sort((a, b) => a - b), i = (s.length - 1) * p, lo = Math.floor(i), hi = Math.ceil(i); return s[lo] + (s[hi] - s[lo]) * (i - lo); };
+const r1 = (v) => Math.round(v * 10) / 10;
+const sdev = (v) => { const m = v.reduce((a, b) => a + b, 0) / v.length; return Math.sqrt(v.reduce((a, b) => a + (b - m) ** 2, 0) / (v.length - 1)); };
+
+dash.calc('corr', {title: 'Employment gap vs pay gap: correlation', description: 'Pearson correlation between EU member states\' 2024 gender employment gap and pay gap (EU average excluded).', inputs: ['eu_gap_2024'],
+  fn: (countries) => { const r = members(countries).filter((o) => o.emp_gap != null); const xs = r.map((o) => +o.emp_gap), ys = r.map((o) => +o.gap);
+    const mx = xs.reduce((a, b) => a + b, 0) / xs.length, my = ys.reduce((a, b) => a + b, 0) / ys.length; let sxy = 0, sxx = 0, syy = 0;
+    xs.forEach((x, i) => { sxy += (x - mx) * (ys[i] - my); sxx += (x - mx) ** 2; syy += (ys[i] - my) ** 2; }); return Math.round(sxy / Math.sqrt(sxx * syy) * 100) / 100; }});
+
+dash.calc('women_ahead', {title: 'EU countries where women earn more', description: 'Number of member states whose 2024 unadjusted pay gap is below zero.', inputs: ['eu_gap_2024'],
+  fn: (countries) => members(countries).filter((r) => +r.gap < 0).length});
+
+dash.calc('dist2024', {title: 'Spread of countries\' pay gaps, 2024', description: 'Simple mean, median, standard deviation, minimum, maximum and range of the 27 member states\' 2024 pay gaps.', inputs: ['eu_gap_2024'],
+  fn: (countries) => { const v = members(countries).map((r) => +r.gap); const mn = Math.min(...v), mx = Math.max(...v);
+    return [{stat: 'mean', value: r1(v.reduce((a, b) => a + b, 0) / v.length)}, {stat: 'median', value: r1(quant(v, 0.5))}, {stat: 'sd', value: r1(sdev(v))}, {stat: 'min', value: mn}, {stat: 'max', value: mx}, {stat: 'range', value: r1(mx - mn)}]; }});
+
+dash.calc('spread', {title: 'Spread of countries\' pay gaps by year', description: 'For each year: number of member states with data, minimum, 25th percentile, median, 75th percentile, maximum and standard deviation.', inputs: ['eu_trend_all'],
+  fn: (trend) => { const by = d3.group(members(trend), (r) => +r.year); return [...by].sort((a, b) => a[0] - b[0]).map(([year, rs]) => { const v = rs.map((r) => +r.gap);
+    return {year, n: v.length, min: Math.min(...v), p25: r1(quant(v, 0.25)), median: r1(quant(v, 0.5)), p75: r1(quant(v, 0.75)), max: Math.max(...v), sd: r1(sdev(v))}; }); }});
+
+dash.calc('yoy', {title: 'Yearly change in the pay gap', description: 'Change from the previous year in percentage points, Hungary and the EU average, from 2011.', inputs: ['eurostat_trend'],
+  fn: (trend) => ['HU', 'EU27_2020'].flatMap((geo) => { const s = trend.filter((r) => r.geo === geo && +r.year >= 2010).sort((a, b) => a.year - b.year);
+    return s.slice(1).map((r, i) => ({key: geo + '_' + r.year, geo, year: +r.year, change: r1(+r.gap - +s[i].gap), brk: String(r.flag || '').includes('b')})); })});
+
+dash.calc('noise', {title: 'Size of yearly changes', description: 'Standard deviation and largest absolute value of the yearly changes since 2010.', inputs: ['eurostat_trend'],
+  fn: (trend) => ['HU', 'EU27_2020'].map((geo) => { const s = trend.filter((r) => r.geo === geo && +r.year >= 2010).sort((a, b) => a.year - b.year); const ch = s.slice(1).map((r, i) => +r.gap - +s[i].gap);
+    return {geo, n: ch.length, sd_change: r1(sdev(ch)), max_abs: r1(Math.max(...ch.map(Math.abs)))}; })});
+
+dash.calc('flags', {title: 'Status of the 2024 figures', description: 'Number of member states by the status flag on their 2024 pay gap.', inputs: ['eu_gap_2024'],
+  fn: (countries) => { const name = {'': 'Final', p: 'Provisional', e: 'Estimated', dp: 'Provisional, definition differs', bp: 'Provisional, method break'};
+    const n = d3.rollup(members(countries), (v) => v.length, (r) => r.flag || ''); return [...n].map(([key, v]) => ({key, status: name[key] || key, n: v})).sort((a, b) => b.n - a.n); }});
+
+dash.calc('provisional', {title: 'Provisional vs final 2024 figures', description: 'Member states whose 2024 pay gap carries a provisional flag (alone or with another flag), and those with no flag.', inputs: ['eu_gap_2024'],
+  fn: (countries) => { const m = members(countries); return [{key: 'provisional', n: m.filter((r) => String(r.flag || '').includes('p')).length}, {key: 'final', n: m.filter((r) => !r.flag).length}]; }});
+
+dash.calc('ownership', {title: 'Public vs private sector gap', description: 'Countries with both figures, and how many have a smaller gap in public ownership.', inputs: ['eu_gap_2024'],
+  fn: (countries) => { const r = members(countries).filter((o) => o.gap_public != null && o.gap_private != null);
+    return [{key: 'countries', n: r.length}, {key: 'public_lower', n: r.filter((o) => +o.gap_public < +o.gap_private).length}]; }});
+
+dash.calc('pension_cmp', {title: 'Pension gap vs pay gap', description: 'Number of member states whose pension gap is larger than their hourly pay gap.', inputs: ['eu_gap_2024'],
+  fn: (countries) => [{key: 'pension_higher', n: members(countries).filter((o) => o.pension_gap != null && +o.pension_gap > +o.gap).length}]});
+
+dash.calc('measures', {title: 'One gap, six measures', description: 'Hungary\'s and the EU\'s gender gap under six measures, picked from the other sources.', inputs: ['eu_gap_2024', 'oecd_trend', 'oecd_deciles', 'context'],
+  fn: (countries, oecd, deciles, context) => { const c = (g) => countries.find((r) => r.geo === g) || {}; const o = (a, y) => (oecd.find((r) => r.area === a && +r.year === y) || {}).gap ?? null;
+    const d = (id) => (deciles.find((r) => r.id === id) || {}).gap ?? null; const x = (m, g) => (context.find((r) => r.metric === m && r.geo === g) || {}).value ?? null;
+    return [{key: 'bottom', measure: 'Bottom 10% of full-time earners (OECD)', hu: d('HUN_D1'), eu: null},
+      {key: 'median', measure: 'Median full-time pay (OECD, 2024)', hu: o('HUN', 2024), eu: o('EU27', 2024)},
+      {key: 'hourly', measure: 'Average hourly pay (Eurostat, 2024)', hu: c('HU').gap ?? null, eu: c('EU27_2020').gap ?? null},
+      {key: 'pension', measure: 'Pensions, age 65+ (2025)', hu: x('pension', 'HU'), eu: x('pension', 'EU27_2020')},
+      {key: 'top', measure: 'Top 10% of full-time earners (OECD)', hu: d('HUN_D9'), eu: null},
+      {key: 'overall', measure: 'Overall earnings: pay × hours × jobs (2018)', hu: x('overall_earnings', 'HU'), eu: x('overall_earnings', 'EU27_2020')}]; }});
+
+dash.draw('num', (el) => { const s = dash.data(el.dataset.source); if (s.status !== 'ok') { el.textContent = '—'; return; }
+  const r = G.where(s.data, el.dataset.where), d = el.dataset.dec != null ? +el.dataset.dec : (el.dataset.field === 'n' ? 0 : 1); el.textContent = r && r[el.dataset.field] != null ? G.fmt(+r[el.dataset.field], d) : '—'; });
+dash.draw('cnum', (el) => { const s = dash.data(el.dataset.source); el.textContent = s.status === 'ok' && s.data != null ? G.fmt(s.data, +(el.dataset.dec || 0)) : '—'; });
+
+dash.draw('measures-dots', (el) => { const s = dash.data('measures'); if (!G.status(el, s)) return; const c = G.C(); const rows = s.data;
+  const H = el.clientHeight || 260; const {W, svg} = G.svgOf(el, H); const lw = G.measure(svg, rows.map((r) => r.measure)) + 12, m = {l: Math.min(lw, W * 0.55), r: 40, t: 8, b: 24};
+  const x = d3.scaleLinear().domain([0, d3.max(rows.flatMap((r) => [r.hu, r.eu]).filter((v) => v != null))]).nice().range([m.l, W - m.r]); const y = d3.scaleBand().domain(rows.map((r) => r.key)).range([m.t, H - m.b]).padding(0.3);
+  svg.append('g').attr('class', 'g-grid').selectAll('line').data(x.ticks(5)).join('line').attr('x1', x).attr('x2', x).attr('y1', m.t).attr('y2', H - m.b);
+  svg.append('g').attr('class', 'g-ax').attr('transform', `translate(0,${H - m.b})`).call(d3.axisBottom(x).ticks(5).tickFormat((v) => G.pct(v)).tickSizeOuter(0)).call((g) => g.select('.domain').remove());
+  const t = G.tip(el), g = svg.append('g').selectAll('g').data(rows).join('g').attr('transform', (r) => `translate(0,${y(r.key) + y.bandwidth() / 2})`);
+  g.append('text').attr('class', 'g-lab').attr('x', m.l - 12).attr('dy', '0.35em').attr('text-anchor', 'end').text((r) => r.measure);
+  g.filter((r) => r.eu != null).append('circle').attr('cx', (r) => x(r.eu)).attr('r', 6).style('fill', c.eu).style('stroke', 'var(--color-bg)').style('stroke-width', 2);
+  g.filter((r) => r.hu != null).append('circle').attr('cx', (r) => x(r.hu)).attr('r', 6).style('fill', c.hu).style('stroke', 'var(--color-bg)').style('stroke-width', 2);
+  g.filter((r) => r.hu != null).append('text').attr('class', 'g-val').attr('x', (r) => x(r.hu) + (r.eu != null && r.eu > r.hu ? -10 : 10)).attr('text-anchor', (r) => r.eu != null && r.eu > r.hu ? 'end' : 'start').attr('dy', '0.35em').text((r) => G.pct(r.hu, 1));
+  g.append('rect').attr('x', 0).attr('width', W).attr('y', -y.bandwidth() / 2).attr('height', y.bandwidth()).style('fill', 'transparent')
+    .on('pointermove', (e, r) => { const [px, py] = d3.pointer(e, el); t.show([r.measure, `Hungary: ${G.pct(r.hu, 1)}`, r.eu != null ? `EU: ${G.pct(r.eu, 1)}` : 'EU: not published'], px, py); }).on('pointerleave', () => t.hide()); });
+
+dash.draw('eu-bars', (el) => { const s = dash.data('eu_gap_2024'); if (!G.status(el, s)) return; const c = G.C();
+  const label = {p: 'provisional', e: 'estimated', dp: 'provisional, definition differs', bp: 'provisional, method break', '': 'final'};
+  const rows = s.data.map((r) => ({...r, gap: +r.gap})).sort((a, b) => b.gap - a.gap);
+  G.hbar(el, rows, {label: (r) => r.country, value: (r) => r.gap, hi: (r) => r.geo === 'HU' || r.geo === 'EU27_2020', color: (r) => r.geo === 'HU' ? c.hu : r.geo === 'EU27_2020' ? c.eu : c.muted,
+    tip: (r) => [r.country, `Pay gap: ${G.pct(r.gap, 1)}`, `Figure is ${label[r.flag || ''] || r.flag}`]}); });
+
+dash.draw('dist-strip', (el) => { const s = dash.data('eu_gap_2024'), st = dash.data('dist2024'); if (!G.status(el, s, st)) return; const c = G.C();
+  const rows = members(s.data).map((r) => ({...r, gap: +r.gap})); const H = el.clientHeight || 180; const {W, svg} = G.svgOf(el, H); const m = {l: 12, r: 12, t: 34, b: 26}, mid = (H - m.b + m.t) / 2;
+  const x = d3.scaleLinear().domain(d3.extent(rows, (r) => r.gap)).nice().range([m.l, W - m.r]);
+  svg.append('g').attr('class', 'g-ax').attr('transform', `translate(0,${H - m.b})`).call(d3.axisBottom(x).ticks(Math.max(3, Math.floor(W / 80))).tickFormat((v) => G.pct(v)).tickSizeOuter(0));
+  const mean = G.where(st.data, 'stat=mean').value, med = G.where(st.data, 'stat=median').value;
+  [[mean, 'mean'], [med, 'median']].sort((a, b) => a[0] - b[0]).forEach(([v, n], i) => { svg.append('line').attr('x1', x(v)).attr('x2', x(v)).attr('y1', m.t - 6).attr('y2', H - m.b).style('stroke', 'var(--cds-chart-reference)').style('stroke-dasharray', '4 3');
+    svg.append('text').attr('class', 'g-lab').attr('x', x(v) + (i ? 4 : -4)).attr('y', m.t - 12).attr('text-anchor', i ? 'start' : 'end').text(`${n} ${G.pct(v, 1)}`); });
+  const sim = rows.map((r) => ({...r, x: x(r.gap), y: mid})); const fs = d3.forceSimulation(sim).force('x', d3.forceX((d) => x(d.gap)).strength(1)).force('y', d3.forceY(mid).strength(0.08)).force('c', d3.forceCollide(6.5)).stop(); for (let i = 0; i < 160; i++) fs.tick();
+  const t = G.tip(el), g = svg.append('g').selectAll('g').data(sim).join('g');
+  g.append('circle').attr('cx', (d) => d.x).attr('cy', (d) => Math.max(m.t, Math.min(H - m.b - 6, d.y))).attr('r', (d) => d.geo === 'HU' ? 6.5 : 5.5).style('fill', (d) => d.geo === 'HU' ? c.hu : c.muted).style('stroke', 'var(--color-bg)').style('stroke-width', 1.5);
+  g.filter((d) => ['HU', 'LU', 'EE'].includes(d.geo)).append('text').attr('class', 'g-lab').attr('x', (d) => d.x).attr('y', (d) => Math.max(m.t, Math.min(H - m.b - 6, d.y)) - 10).attr('text-anchor', (d) => d.geo === 'LU' ? 'start' : d.geo === 'EE' ? 'end' : 'middle').text((d) => d.country);
+  g.append('circle').attr('cx', (d) => d.x).attr('cy', (d) => Math.max(m.t, Math.min(H - m.b - 6, d.y))).attr('r', 10).style('fill', 'transparent')
+    .on('pointermove', (e, d) => { const [px, py] = d3.pointer(e, el); t.show([d.country, `Pay gap: ${G.pct(d.gap, 1)}`], px, py); }).on('pointerleave', () => t.hide()); });
+
+dash.draw('spread-band', (el) => { const s = dash.data('spread'), tr = dash.data('eu_trend_all'); if (!G.status(el, s, tr)) return; const c = G.C();
+  const rows = s.data.filter((r) => r.n >= 25); const hu = tr.data.filter((r) => r.geo === 'HU').map((r) => ({x: +r.year, y: +r.gap, mark: String(r.flag || '').includes('b')})).sort((a, b) => a.x - b.x);
+  const H = el.clientHeight || 340; const {W, svg} = G.svgOf(el, H); const m = {l: 8, r: G.measure(svg, ['30%']) + 12, t: 10, b: 26};
+  const x = d3.scaleLinear().domain(d3.extent(rows, (r) => r.year)).range([m.l, W - m.r]); const y = d3.scaleLinear().domain([Math.min(0, d3.min(rows, (r) => r.min)), d3.max(rows, (r) => r.max)]).nice().range([H - m.b, m.t]);
+  svg.append('g').attr('class', 'g-grid').selectAll('line').data(y.ticks(5)).join('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y).attr('y2', y);
+  svg.append('g').attr('class', 'g-ax').attr('transform', `translate(${W - m.r},0)`).call(d3.axisRight(y).ticks(5).tickFormat((v) => G.pct(v)).tickSize(0).tickPadding(8)).call((g) => g.select('.domain').remove());
+  svg.append('g').attr('class', 'g-ax').attr('transform', `translate(0,${H - m.b})`).call(d3.axisBottom(x).ticks(Math.max(3, Math.floor(W / 90))).tickFormat(d3.format('d')).tickSizeOuter(0));
+  svg.append('path').attr('d', d3.area().x((r) => x(r.year)).y0((r) => y(r.min)).y1((r) => y(r.max))(rows)).style('fill', 'var(--cds-chart-grid)');
+  svg.append('path').attr('d', d3.area().x((r) => x(r.year)).y0((r) => y(r.p25)).y1((r) => y(r.p75))(rows)).style('fill', 'var(--cds-chart-muted)').style('opacity', 0.55);
+  svg.append('path').attr('d', d3.line().x((r) => x(r.year)).y((r) => y(r.median))(rows)).style('fill', 'none').style('stroke', 'var(--color-fg)').style('stroke-width', 1.5).style('stroke-dasharray', '5 3');
+  svg.append('path').attr('d', d3.line().x((p) => x(p.x)).y((p) => y(p.y))(hu)).style('fill', 'none').style('stroke', c.hu).style('stroke-width', 2.5);
+  const t = G.tip(el), cross = svg.append('line').attr('y1', m.t).attr('y2', H - m.b).style('stroke', 'var(--cds-chart-reference)').style('display', 'none');
+  svg.append('rect').attr('x', m.l).attr('y', m.t).attr('width', Math.max(0, W - m.l - m.r)).attr('height', H - m.t - m.b).style('fill', 'transparent')
+    .on('pointermove', (e) => { const [px, py] = d3.pointer(e, el); const yr = Math.round(x.invert(px)); const r = rows.find((q) => q.year === yr); if (!r) return; const h = hu.find((p) => p.x === yr); cross.attr('x1', x(yr)).attr('x2', x(yr)).style('display', null);
+      t.show([String(yr), `Highest: ${G.pct(r.max, 1)}`, `Middle half: ${G.pct(r.p25, 1)} – ${G.pct(r.p75, 1)}`, `Median: ${G.pct(r.median, 1)}`, `Lowest: ${G.pct(r.min, 1)}`, `Std. deviation: ${G.fmt(r.sd)} pts`, h ? `Hungary: ${G.pct(h.y, 1)}` : 'Hungary: no data'], px, py); })
+    .on('pointerleave', () => { t.hide(); cross.style('display', 'none'); }); });
+
+dash.draw('scatter', (el) => { const s = dash.data('eu_gap_2024'); if (!G.status(el, s)) return; const c = G.C();
+  const rows = s.data.filter((r) => r.emp_gap != null).map((r) => ({...r, gap: +r.gap, emp: +r.emp_gap}));
+  const H = el.clientHeight || 340; const {W, svg} = G.svgOf(el, H); const m = {l: 44, r: 16, t: 14, b: 40};
+  const x = d3.scaleLinear().domain([0, d3.max(rows, (r) => r.emp)]).nice().range([m.l, W - m.r]); const y = d3.scaleLinear().domain([Math.min(0, d3.min(rows, (r) => r.gap)), d3.max(rows, (r) => r.gap)]).nice().range([H - m.b, m.t]);
+  svg.append('g').attr('class', 'g-grid').selectAll('line').data(y.ticks(5)).join('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y).attr('y2', y);
+  svg.append('g').attr('class', 'g-ax').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(5).tickFormat((v) => G.pct(v)).tickSize(0).tickPadding(6)).call((g) => g.select('.domain').remove());
+  svg.append('g').attr('class', 'g-ax').attr('transform', `translate(0,${H - m.b})`).call(d3.axisBottom(x).ticks(Math.max(3, Math.floor(W / 90))).tickFormat((v) => G.fmt(v, 0)).tickSizeOuter(0));
+  svg.append('text').attr('class', 'g-lab').attr('x', W - m.r).attr('y', H - 4).attr('text-anchor', 'end').text('employment gap, percentage points →');
+  const t = G.tip(el), lab = new Set(['HU', 'IT', 'RO', 'LU', 'EE', 'EL', 'FI', 'BE', 'EU27_2020']), g = svg.append('g').selectAll('g').data(rows).join('g');
+  g.append('circle').attr('cx', (r) => x(r.emp)).attr('cy', (r) => y(r.gap)).attr('r', (r) => r.geo === 'HU' || r.geo === 'EU27_2020' ? 6 : 5).style('fill', (r) => r.geo === 'HU' ? c.hu : r.geo === 'EU27_2020' ? c.eu : c.muted).style('stroke', 'var(--color-bg)').style('stroke-width', 2);
+  g.filter((r) => lab.has(r.geo)).append('text').attr('class', 'g-lab').attr('x', (r) => x(r.emp) + (x(r.emp) > W - 110 ? -9 : 9)).attr('text-anchor', (r) => x(r.emp) > W - 110 ? 'end' : 'start').attr('y', (r) => y(r.gap)).attr('dy', '0.35em').text((r) => r.country);
+  g.append('circle').attr('cx', (r) => x(r.emp)).attr('cy', (r) => y(r.gap)).attr('r', 14).style('fill', 'transparent')
+    .on('pointermove', (e, r) => { const [px, py] = d3.pointer(e, el); t.show([r.country, `Pay gap: ${G.pct(r.gap, 1)}`, `Employment gap: ${G.fmt(r.emp)} points`], px, py); }).on('pointerleave', () => t.hide()); });
+
+dash.draw('oecd-lines', (el) => { const s = dash.data('oecd_trend'); if (!G.status(el, s)) return; const c = G.C();
+  const by = (a) => s.data.filter((r) => r.area === a).map((r) => ({x: +r.year, y: +r.gap})).sort((p, q) => p.x - q.x);
+  G.lines(el, [{name: 'OECD average', color: c.oecd, dash: '5 4', pts: by('OECD')}, {name: 'EU27', color: c.eu, pts: by('EU27')}, {name: 'United States', color: c.us, pts: by('USA')}, {name: 'Hungary', color: c.hu, pts: by('HUN')}]); });
+
+dash.draw('eurostat-lines', (el) => { const s = dash.data('eurostat_trend'); if (!G.status(el, s)) return; const c = G.C();
+  const by = (g) => s.data.filter((r) => r.geo === g).map((r) => ({x: +r.year, y: +r.gap, mark: String(r.flag || '').includes('b')})).sort((p, q) => p.x - q.x);
+  G.lines(el, [{name: 'EU average', color: c.eu, pts: by('EU27_2020')}, {name: 'Hungary', color: c.hu, pts: by('HU')}]); });
+
+dash.draw('sources-lines', (el) => { const e = dash.data('eurostat_trend'), o = dash.data('oecd_trend'); if (!G.status(el, e, o)) return; const c = G.C();
+  const eu = e.data.filter((r) => r.geo === 'HU').map((r) => ({x: +r.year, y: +r.gap, mark: String(r.flag || '').includes('b')})).sort((p, q) => p.x - q.x);
+  const oe = o.data.filter((r) => r.area === 'HUN' && +r.year >= 2002).map((r) => ({x: +r.year, y: +r.gap})).sort((p, q) => p.x - q.x);
+  G.lines(el, [{name: 'OECD', color: c.us, pts: oe}, {name: 'Eurostat', color: c.hu, pts: eu}]); });
+
+dash.draw('yoy-bars', (el) => { const s = dash.data('yoy'); if (!G.status(el, s)) return; const c = G.C(); const rows = s.data;
+  const H = el.clientHeight || 260; const {W, svg} = G.svgOf(el, H); const m = {l: 8, r: G.measure(svg, ['+4.0']) + 12, t: 10, b: 26};
+  const years = [...new Set(rows.map((r) => r.year))].sort((a, b) => a - b); const x0 = d3.scaleBand().domain(years).range([m.l, W - m.r]).padding(0.2); const x1 = d3.scaleBand().domain(['HU', 'EU27_2020']).range([0, x0.bandwidth()]).padding(0.1);
+  const ext = d3.max(rows, (r) => Math.abs(r.change)); const y = d3.scaleLinear().domain([-ext, ext]).nice().range([H - m.b, m.t]);
+  svg.append('g').attr('class', 'g-grid').selectAll('line').data(y.ticks(5)).join('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y).attr('y2', y);
+  svg.append('g').attr('class', 'g-ax').attr('transform', `translate(${W - m.r},0)`).call(d3.axisRight(y).ticks(5).tickFormat((v) => (v > 0 ? '+' : '') + G.fmt(v, 0)).tickSize(0).tickPadding(8)).call((g) => g.select('.domain').remove());
+  svg.append('g').attr('class', 'g-ax').attr('transform', `translate(0,${H - m.b})`).call(d3.axisBottom(x0).tickValues(years.filter((yr, i) => W > 640 || i % 2 === 1)).tickFormat((v) => String(v)).tickSize(0).tickPadding(8)).call((g) => g.select('.domain').remove());
+  svg.append('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y(0)).attr('y2', y(0)).style('stroke', 'var(--cds-chart-axis)');
+  const t = G.tip(el), g = svg.append('g').selectAll('g').data(rows).join('g');
+  g.append('rect').attr('x', (r) => x0(r.year) + x1(r.geo)).attr('width', x1.bandwidth()).attr('y', (r) => y(Math.max(0, r.change))).attr('height', (r) => Math.max(1, Math.abs(y(r.change) - y(0)))).attr('rx', 2)
+    .style('fill', (r) => r.brk ? 'var(--color-bg)' : r.geo === 'HU' ? c.hu : c.eu).style('stroke', (r) => r.brk ? c.hu : null).style('stroke-width', (r) => r.brk ? 2 : null);
+  g.append('rect').attr('x', (r) => x0(r.year) + x1(r.geo)).attr('width', x1.bandwidth()).attr('y', m.t).attr('height', H - m.t - m.b).style('fill', 'transparent')
+    .on('pointermove', (e, r) => { const [px, py] = d3.pointer(e, el); t.show([`${r.geo === 'HU' ? 'Hungary' : 'EU average'}, ${r.year}`, `Change: ${(r.change > 0 ? '+' : '') + G.fmt(r.change)} points`, r.brk ? 'Method break this year' : ''].filter(Boolean), px, py); }).on('pointerleave', () => t.hide()); });
+
+dash.draw('flags-bars', (el) => { const s = dash.data('flags'); if (!G.status(el, s)) return; const c = G.C();
+  el.replaceChildren(); const W = el.clientWidth; const svg = d3.select(el).append('svg').attr('aria-hidden', 'true'); const rows = s.data, rowH = 26;
+  const lw = G.measure(svg, rows.map((r) => r.status)) + 10, m = {l: lw, r: 30, t: 4, b: 4}, H = m.t + m.b + rows.length * rowH; svg.attr('viewBox', `0 0 ${W} ${H}`).attr('height', H);
+  const x = d3.scaleLinear().domain([0, 27]).range([m.l, W - m.r]), y = d3.scaleBand().domain(rows.map((r) => r.key)).range([m.t, H - m.b]).padding(0.25);
+  const g = svg.append('g').selectAll('g').data(rows).join('g');
+  g.append('text').attr('class', 'g-lab').attr('x', m.l - 10).attr('y', (r) => y(r.key) + y.bandwidth() / 2).attr('dy', '0.35em').attr('text-anchor', 'end').text((r) => r.status);
+  g.append('rect').attr('x', m.l).attr('y', (r) => y(r.key)).attr('height', y.bandwidth()).attr('width', (r) => Math.max(2, x(r.n) - m.l)).attr('rx', 3).style('fill', (r) => r.key === '' ? c.eu : c.muted);
+  g.append('text').attr('class', 'g-val').attr('x', (r) => x(r.n) + 5).attr('y', (r) => y(r.key) + y.bandwidth() / 2).attr('dy', '0.35em').text((r) => r.n); });
+
+dash.draw('age-bars', (el) => { const s = dash.data('hu_age_2024'); if (!G.status(el, s)) return; const c = G.C(); const rows = s.data.map((r) => ({...r, gap: +r.gap})).sort((a, b) => a.order - b.order); const mx = d3.max(rows, (r) => r.gap);
+  G.colbars(el, rows, {label: (r) => r.age, value: (r) => r.gap, color: (r) => r.gap === mx ? c.hu : c.muted, text: (r) => G.pct(r.gap, 1), tip: (r) => [r.age === 'Under 25' ? 'Under 25' : 'Age ' + r.age, `Pay gap: ${G.pct(r.gap, 1)}`]}); });
+
+dash.draw('decile-bars', (el) => { const s = dash.data('oecd_deciles'); if (!G.status(el, s)) return; const c = G.C(); const rows = s.data.map((r) => ({...r, gap: +r.gap})); const lab = {D1: 'Bottom 10%', MEDIAN: 'Median', D9: 'Top 10%'};
+  const H = el.clientHeight || 260; const {W, svg} = G.svgOf(el, H); const m = {l: 8, r: 8, t: 22, b: 28};
+  const x0 = d3.scaleBand().domain(['D1', 'MEDIAN', 'D9']).range([m.l, W - m.r]).padding(0.25), x1 = d3.scaleBand().domain(['HUN', 'USA']).range([0, x0.bandwidth()]).padding(0.08), y = d3.scaleLinear().domain([0, d3.max(rows, (r) => r.gap)]).nice().range([H - m.b, m.t]);
+  svg.append('g').attr('class', 'g-ax').attr('transform', `translate(0,${H - m.b})`).call(d3.axisBottom(x0).tickFormat((k) => lab[k]).tickSize(0).tickPadding(8)).call((g) => g.select('.domain').style('stroke', 'var(--cds-chart-axis)'));
+  const t = G.tip(el), g = svg.append('g').selectAll('g').data(rows).join('g').attr('transform', (r) => `translate(${x0(r.decile)},0)`);
+  g.append('rect').attr('x', (r) => x1(r.area)).attr('width', x1.bandwidth()).attr('y', (r) => y(r.gap)).attr('height', (r) => y(0) - y(r.gap)).attr('rx', 4).style('fill', (r) => r.area === 'HUN' ? c.hu : c.us);
+  g.append('text').attr('class', 'g-val').attr('x', (r) => x1(r.area) + x1.bandwidth() / 2).attr('y', (r) => y(r.gap) - 6).attr('text-anchor', 'middle').text((r) => G.pct(r.gap, 1));
+  g.append('rect').attr('x', (r) => x1(r.area)).attr('width', x1.bandwidth()).attr('y', m.t).attr('height', H - m.t - m.b).style('fill', 'transparent')
+    .on('pointermove', (e, r) => { const [px, py] = d3.pointer(e, el); t.show([`${r.name}, ${r.year}`, r.label, `Pay gap: ${G.pct(r.gap, 1)}`], px, py); }).on('pointerleave', () => t.hide()); });
+
+dash.draw('sector-bars', (el) => { const s = dash.data('hu_sector_2024'); if (!G.status(el, s)) return; const c = G.C(); const rows = s.data.map((r) => ({...r, gap: +r.gap})).sort((a, b) => b.gap - a.gap);
+  G.hbar(el, rows, {label: (r) => r.sector, value: (r) => r.gap, hi: (r) => r.gap < 0 || r.nace === 'K', color: (r) => r.gap < 0 ? c.us : r.nace === 'K' ? c.hu : c.muted,
+    tip: (r) => [r.sector, `Pay gap: ${G.pct(r.gap, 1)}`, r.gap < 0 ? 'women\'s average hourly pay is higher' : 'men\'s average hourly pay is higher']}); });
+
+dash.draw('own-dumbbell', (el) => { const s = dash.data('eu_gap_2024'); if (!G.status(el, s)) return;
+  const rows = s.data.filter((r) => r.gap_public != null && r.gap_private != null).map((r) => ({...r, a: +r.gap_public, b: +r.gap_private})).sort((p, q) => (q.b - q.a) - (p.b - p.a));
+  G.dumbbell(el, rows, {a: (r) => r.a, b: (r) => r.b, hi: (r) => r.geo === 'HU', tip: (r) => [r.country, `Public ownership: ${G.pct(r.a, 1)}`, `Private ownership: ${G.pct(r.b, 1)}`]}); });
+
+dash.draw('pt-dumbbell', (el) => { const s = dash.data('eu_gap_2024'); if (!G.status(el, s)) return;
+  const rows = s.data.filter((r) => r.parttime_women != null && r.parttime_men != null).map((r) => ({...r, a: +r.parttime_women, b: +r.parttime_men})).sort((p, q) => q.a - p.a);
+  G.dumbbell(el, rows, {a: (r) => r.a, b: (r) => r.b, hi: (r) => r.geo === 'HU' || r.geo === 'EU27_2020', tip: (r) => [r.country, `Women part-time: ${G.pct(r.a, 1)}`, `Men part-time: ${G.pct(r.b, 1)}`]}); });
+
+dash.draw('pension-dumbbell', (el) => { const s = dash.data('eu_gap_2024'); if (!G.status(el, s)) return;
+  const rows = s.data.filter((r) => r.pension_gap != null).map((r) => ({...r, a: +r.pension_gap, b: +r.gap})).sort((p, q) => q.a - p.a);
+  G.dumbbell(el, rows, {a: (r) => r.a, b: (r) => r.b, hi: (r) => r.geo === 'HU' || r.geo === 'EU27_2020' || r.geo === 'LU', tip: (r) => [r.country, `Pension gap: ${G.pct(r.a, 1)}`, `Hourly pay gap: ${G.pct(r.b, 1)}`]}); });
+
+dash.draw('cmp', (el) => { const s = dash.data('context'); if (!G.status(el, s)) return; const c = G.C(); const geo = el.dataset.geo; el.replaceChildren();
+  const v = (k) => { const r = s.data.find((q) => q.metric === k && q.geo === geo); return r ? +r.value : null; };
+  const groups = [['Tertiary degree, age 25–34 (2025)', [['Women', 'degree_F', c.a], ['Men', 'degree_M', c.b]]], ['Women\'s share of managers (2025)', [['Women', 'managers_women', c.a]]],
+    ['Working part-time, age 20–64 (2025)', [['Women', 'parttime_F', c.a], ['Men', 'parttime_M', c.b]]], ['Overall earnings gap (2018)', [['Gap', 'overall_earnings', c.muted]]], ['Pension gap, 65+ (2025)', [['Gap', 'pension', c.muted]]]];
+  groups.forEach(([title, bars]) => { const row = document.createElement('div'); row.className = 'g-cmp-row'; const h = document.createElement('div'); h.className = 'g-cmp-name'; h.textContent = title; row.append(h);
+    bars.forEach(([name, key, col]) => { const val = v(key); const b = document.createElement('div'); b.className = 'g-bar'; const n = document.createElement('span'); n.textContent = name;
+      const tr = document.createElement('div'); tr.className = 'g-bar-track'; const f = document.createElement('div'); f.className = 'g-bar-fill'; f.style.width = (val ?? 0) + '%'; f.style.background = col; tr.append(f);
+      const num = document.createElement('span'); num.className = 'g-bar-num'; num.dataset.source = 'context'; num.dataset.field = 'value'; num.dataset.where = 'metric=' + key + '&geo=' + geo; num.textContent = G.pct(val, 1);
+      b.append(n, tr, num); row.append(b); }); el.append(row); }); });
+
+// Calculator: inputs are the reader's own assumptions
+const nval = (id, def) => { const el = document.getElementById(id); const v = el ? parseFloat(el.value) : NaN; return isFinite(v) ? v : def; };
+const nationalGap = (code) => { if (code === 'USA') { const o = dash.data('oecd_trend'); const r = o.status === 'ok' ? o.data.filter((q) => q.area === 'USA').sort((a, b) => b.year - a.year)[0] : null; return r ? +r.gap : null; }
+  const s = dash.data('eu_gap_2024'); const r = s.status === 'ok' ? s.data.find((q) => q.geo === code) : null; return r ? +r.gap : null; };
+dash.draw('cost', (el) => { const s = dash.data('eu_gap_2024'); if (!G.status(el, s)) return; const c = G.C(); el.replaceChildren();
+  const huGap = nationalGap('HU'); const staff = Math.max(0, nval('c-staff', 250)), women = Math.min(100, Math.max(0, nval('c-women', 45))) / 100, pay = Math.max(0, nval('c-pay', 2000));
+  const gapIn = nval('c-gap', NaN), gap = (isFinite(gapIn) ? gapIn : huGap) / 100, unexpl = Math.min(100, Math.max(0, nval('c-unexpl', 50))) / 100, contrib = Math.max(0, nval('c-contrib', 13)) / 100;
+  const k = 12 * (1 + contrib), nW = staff * women, nM = staff - nW; const bill = k * (nM * pay + nW * pay * (1 - gap)); const full = k * nW * pay * gap, part = full * unexpl;
+  const money = (v) => 'EUR ' + Math.round(v).toLocaleString('en-US');
+  const out = document.createElement('div'); out.className = 'g-out';
+  [[money(full), 'a year to close the whole gap', (full / bill) * 100], [money(part), 'a year to close only the unexplained part', (part / bill) * 100], [money(bill), 'current yearly wage bill, with contributions', null]].forEach(([v, l, p]) => {
+    const card = document.createElement('div'); card.className = 'g-card'; const n = document.createElement('div'); n.className = 'g-kpi-num'; n.textContent = v; const t = document.createElement('p'); t.className = 'g-kpi-note';
+    t.textContent = l + (p != null ? ` · ${G.fmt(p)}% of the wage bill` : ''); card.append(n, t); out.append(card); });
+  const used = document.createElement('p'); used.className = 'g-note'; used.textContent = isFinite(gapIn) ? `Using your gap of ${G.fmt(gapIn)}%.` : `Using Hungary's 2024 national gap of ${G.fmt(huGap)}%.`; el.append(out, used);
+  const box = document.createElement('div'); box.className = 'g-chart'; box.style.minHeight = '240px'; el.append(box);
+  const H = 240, W = box.clientWidth || el.clientWidth; const svg = d3.select(box).append('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('height', H).attr('aria-hidden', 'true');
+  const pts = d3.range(0, 31, 1).map((gp) => ({gp, cost: k * nW * pay * gp / 100})); const m = {l: G.measure(svg, [money(pts[30].cost)]) + 14, r: 16, t: 14, b: 34};
+  const x = d3.scaleLinear().domain([0, 30]).range([m.l, W - m.r]), y = d3.scaleLinear().domain([0, pts[30].cost]).nice().range([H - m.b, m.t]);
+  svg.append('g').attr('class', 'g-grid').selectAll('line').data(y.ticks(4)).join('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y).attr('y2', y);
+  svg.append('g').attr('class', 'g-ax').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(4).tickFormat((v) => money(v)).tickSize(0).tickPadding(6)).call((g) => g.select('.domain').remove());
+  svg.append('g').attr('class', 'g-ax').attr('transform', `translate(0,${H - m.b})`).call(d3.axisBottom(x).ticks(6).tickFormat((v) => G.pct(v)).tickSizeOuter(0));
+  svg.append('text').attr('class', 'g-lab').attr('x', W - m.r).attr('y', H - 4).attr('text-anchor', 'end').text('company pay gap →');
+  svg.append('path').attr('d', d3.line().x((p) => x(p.gp)).y((p) => y(p.cost))(pts)).style('fill', 'none').style('stroke', 'var(--cds-chart-reference)').style('stroke-width', 2);
+  [['Hungary', nationalGap('HU'), c.hu], ['EU', nationalGap('EU27_2020'), c.eu], ['US', nationalGap('USA'), c.us]].filter((q) => q[1] != null && q[1] <= 30).forEach(([n, gp, col]) => {
+    svg.append('circle').attr('cx', x(gp)).attr('cy', y(k * nW * pay * gp / 100)).attr('r', 6).style('fill', col).style('stroke', 'var(--color-bg)').style('stroke-width', 2);
+    svg.append('text').attr('class', 'g-lab').attr('x', x(gp) - 8).attr('y', y(k * nW * pay * gp / 100) - 10).attr('text-anchor', 'end').text(n); });
+  if (gap * 100 <= 30) { svg.append('circle').attr('cx', x(gap * 100)).attr('cy', y(full)).attr('r', 10).style('fill', 'none').style('stroke', 'var(--color-fg)').style('stroke-width', 1.5); svg.append('text').attr('class', 'g-lab').attr('x', x(gap * 100) + 14).attr('y', y(full) + 16).text('your input'); }
+  const cap = document.createElement('p'); cap.className = 'g-note'; cap.textContent = 'Yearly cost of closing the whole gap, for your company size and pay, at gaps from 0% to 30%. Dots: national gaps applied to your company.'; el.append(cap); });
+['c-staff', 'c-women', 'c-pay', 'c-gap', 'c-unexpl', 'c-contrib'].forEach((id) => { const el = document.getElementById(id); if (el) el.addEventListener('input', () => dash.draw('cost')); });
+document.querySelectorAll('[data-preset]').forEach((b) => b.addEventListener('click', () => { const v = nationalGap(b.dataset.preset); const el = document.getElementById('c-gap'); if (el && v != null) { el.value = v; dash.draw('cost'); } }));
+</script>
+
+<footer class="g-foot">Data: Eurostat and OECD, downloaded December 2026; files in <code>data/</code>, built by <code>scripts/build_data.py</code>. Charts: D3.js. Author: Márton Csepregi.</footer>
+</body>
+</html>
